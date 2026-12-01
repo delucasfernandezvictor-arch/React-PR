@@ -371,3 +371,10 @@ body {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.contador {
+  margin-top: 0.75rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-weight: 600;
+}

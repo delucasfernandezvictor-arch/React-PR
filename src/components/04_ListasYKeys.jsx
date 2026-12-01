@@ -21,10 +21,26 @@ const MODULOS_INICIALES = [
 export default function ListasYKeys() {
   const [modulos, setModulos] = useState(MODULOS_INICIALES);
   const [nuevoNombre, setNuevoNombre] = useState('');
+  const [errorAlta, setErrorAlta] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+
+  // Ticket 05: normalizamos para comparar sin distinguir mayúsculas ni espacios sobrantes.
+  const normalizar = (texto) => texto.trim().toLocaleLowerCase('es');
 
   const agregarModulo = (e) => {
     e.preventDefault();
-    if (!nuevoNombre.trim()) return;
+    const nombre = nuevoNombre.trim();
+    if (!nombre) {
+      setErrorAlta('Escribe el nombre del módulo antes de añadirlo.');
+      return;
+    }
+
+    // Ticket 05: control de duplicados (case-insensitive)
+    const duplicado = modulos.find((m) => normalizar(m.nombre) === normalizar(nombre));
+    if (duplicado) {
+      setErrorAlta(`El módulo "${duplicado.nombre}" ya existe en el catálogo.`);
+      return;
+    }
 
     const nuevo = {
       id: `mod-${Date.now()}`, // ID único estable (mejor que usar el índice del array)
@@ -35,15 +51,24 @@ export default function ListasYKeys() {
     // Insertamos al principio para demostrar que React conserva la identidad de cada fila
     setModulos([nuevo, ...modulos]);
     setNuevoNombre('');
+    setErrorAlta('');
   };
 
   const eliminarModulo = (idAEliminar) => {
-    setModulos(modulos.filter((m) => m.id !== idAEliminar));
+    setModulos((prev) => prev.filter((m) => m.id !== idAEliminar));
   };
 
   const invertirOrden = () => {
-    setModulos([...modulos].reverse());
+    setModulos((prev) => [...prev].reverse());
   };
+
+  // Ticket 05: lista derivada del estado. Filtra por nombre o por código en tiempo real.
+  const termino = normalizar(busqueda);
+  const modulosVisibles = termino
+    ? modulos.filter(
+        (m) => normalizar(m.nombre).includes(termino) || normalizar(m.codigo).includes(termino)
+      )
+    : modulos;
 
   return (
     <section className="card">
@@ -60,7 +85,13 @@ export default function ListasYKeys() {
           style={{ flex: '1 1 260px', marginTop: 0 }}
           placeholder="Añadir nuevo módulo al principio de la lista..."
           value={nuevoNombre}
-          onChange={(e) => setNuevoNombre(e.target.value)}
+          onChange={(e) => {
+            setNuevoNombre(e.target.value);
+            if (errorAlta) setErrorAlta('');
+          }}
+          aria-label="Nombre del nuevo módulo"
+          aria-invalid={Boolean(errorAlta)}
+          aria-describedby="error-alta-modulo"
         />
         <button type="submit" className="btn">Añadir módulo</button>
         <button type="button" className="btn btn-secondary" onClick={invertirOrden}>
@@ -68,8 +99,34 @@ export default function ListasYKeys() {
         </button>
       </form>
 
+      <div id="error-alta-modulo">
+        {errorAlta && (
+          <p role="alert" className="mensaje-error">
+            {errorAlta}
+          </p>
+        )}
+      </div>
+
+      {/* Ticket 05: buscador en tiempo real */}
+      <label htmlFor="buscador-modulos" style={{ display: 'block', marginTop: '1rem' }}>
+        Buscar por nombre o código:
+      </label>
+      <input
+        id="buscador-modulos"
+        type="search"
+        className="input"
+        placeholder="Ej.: datos, PSP..."
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+      />
+
+      {/* Ticket 05: contador dinámico */}
+      <p className="contador" aria-live="polite">
+        Mostrando {modulosVisibles.length} de {modulos.length} módulos
+      </p>
+
       <ul className="list">
-        {modulos.map((modulo) => (
+        {modulosVisibles.map((modulo) => (
           // [CLAVE EXPOSICIÓN] La `key` va siempre en el elemento raíz del `.map()`
           <li key={modulo.id} className="list-item">
             <div>
@@ -90,10 +147,12 @@ export default function ListasYKeys() {
         ))}
       </ul>
 
-      {modulos.length === 0 && (
-        <p className="subtitle" style={{ marginTop: '0.75rem' }}>
-          No quedan módulos en la lista. Añade uno nuevo arriba.
-        </p>
+      {modulos.length === 0 ? (
+        <p className="estado-vacio">No quedan módulos en la lista. Añade uno nuevo arriba.</p>
+      ) : (
+        modulosVisibles.length === 0 && (
+          <p className="estado-vacio">Ningún módulo coincide con «{busqueda}».</p>
+        )
       )}
 
       <p className="file-hint">
