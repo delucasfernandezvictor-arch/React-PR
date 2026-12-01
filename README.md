@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/delucasfernandezvictor-arch/React-PR
 
-**Aplicación desplegada:** _URL de Vercel pendiente_
+**Aplicación desplegada:** https://react-pr-eight.vercel.app/
 
 Proyecto base `m10-2-jsx-react-demo` (React 18 + Vite) evolucionado de demo técnica a prototipo funcional, implementando los 10 tickets del backlog del sprint.
 
