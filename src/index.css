@@ -383,3 +383,41 @@ body {
 .form-alta {
   margin-bottom: 1rem;
 }
+
+/* Ticket 09: tarjetas de KPIs */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.kpi {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.kpi-titulo {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kpi-valor {
+  font-size: 1.7rem;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.kpi-detalle {
+  font-size: 0.8rem;
+  color: var(--muted);
+}

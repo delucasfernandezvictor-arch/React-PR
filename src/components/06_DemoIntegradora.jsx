@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResumenKPIs from './ResumenKPIs.jsx';
 
 // ============================================================================
 // [CLAVE EXPOSICIÓN 6] DEMO INTEGRADORA DE TODAS LAS CARACTERÍSTICAS DE JSX
@@ -249,6 +250,9 @@ export default function DemoIntegradora() {
             </select>
           </div>
         </div>
+
+        {/* Ticket 09: KPIs calculados sobre la lista ACTUAL (con filtros aplicados) */}
+        <ResumenKPIs alumnos={listaFiltrada} />
 
         {listaFiltrada.length === 0 && (
           <p className="estado-vacio" role="status">
