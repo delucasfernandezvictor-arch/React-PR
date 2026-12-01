@@ -2,6 +2,8 @@
 
 **Autor:** Víctor de Lucas Fernández · Desarrollo de Interfaces (DAM2)
 
+**Repositorio:** https://github.com/delucasfernandezvictor-arch/React-PR
+
 **Aplicación desplegada:** _URL de Vercel pendiente_
 
 Proyecto base `m10-2-jsx-react-demo` (React 18 + Vite) evolucionado de demo técnica a prototipo funcional, implementando los 10 tickets del backlog del sprint.
