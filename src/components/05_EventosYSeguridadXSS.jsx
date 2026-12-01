@@ -15,20 +15,52 @@ import { useState } from 'react';
 //      pinta como texto plano seguro sin ejecutar código JavaScript.
 // ============================================================================
 
+// Ticket 06: cuántos eventos guarda el historial de auditoría.
+const MAX_EVENTOS = 5;
+
+// Ticket 06: vectores XSS clásicos para comprobar que JSX los escapa.
+const PAYLOADS_XSS = [
+  { id: 'img-onerror', nombre: '<img onerror>', valor: `<img src=x onerror="alert('XSS 1')" />` },
+  { id: 'script', nombre: '<script>', valor: `<script>alert(document.cookie)</script>` },
+  {
+    id: 'svg-onload',
+    nombre: '<svg onload> + javascript:',
+    valor: `<svg onload="alert('XSS 3')"></svg><a href="javascript:alert('XSS')">Haz clic</a>`
+  }
+];
+
+// Contador de módulo para ids únicos aunque dos eventos ocurran en el mismo milisegundo.
+let siguienteId = 1;
+
 export default function EventosYSeguridadXSS() {
-  const [ultimoEvento, setUltimoEvento] = useState('Ninguno todavía');
+  const [historial, setHistorial] = useState([]);
   const [entradaUsuario, setEntradaUsuario] = useState(
     `<img src=x onerror="alert('Ataque XSS')" /> <script>alert('Hack')</script>`
   );
 
+  // Ticket 06: añade un evento al principio y conserva solo los últimos MAX_EVENTOS.
+  const registrarEvento = (descripcion) => {
+    const evento = {
+      id: siguienteId++,
+      hora: new Date().toLocaleTimeString('es-ES'),
+      descripcion
+    };
+    setHistorial((prev) => [evento, ...prev].slice(0, MAX_EVENTOS));
+  };
+
   // Manejador sin parámetros (se pasa como referencia: onClick={manejarClickSimple})
   const manejarClickSimple = () => {
-    setUltimoEvento(`Clic simple registrado a las ${new Date().toLocaleTimeString()}`);
+    registrarEvento('Clic simple (onClick={fn})');
   };
 
   // Manejador con parámetros (requiere función flecha: onClick={() => manejarConParametro(...)})
   const manejarConParametro = (accion) => {
-    setUltimoEvento(`Acción ejecutada con parámetro: "${accion}"`);
+    registrarEvento(`Acción con parámetro: "${accion}"`);
+  };
+
+  const cargarPayload = (payload) => {
+    setEntradaUsuario(payload.valor);
+    registrarEvento(`Payload XSS cargado: ${payload.nombre}`);
   };
 
   return (
@@ -41,9 +73,6 @@ export default function EventosYSeguridadXSS() {
       <div className="grid-2">
         <div className="box box-success">
           <h3>Sintaxis de Eventos (Synthetic Events)</h3>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-soft)' }}>
-            Último evento: <strong style={{ color: 'var(--primary)' }}>{ultimoEvento}</strong>
-          </p>
           <div className="btn-row">
             {/* Referencia directa a la función */}
             <button type="button" className="btn" onClick={manejarClickSimple}>
@@ -57,7 +86,30 @@ export default function EventosYSeguridadXSS() {
             >
               onClick=&#123;() =&gt; fn(arg)&#125;
             </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => setHistorial([])}
+              disabled={historial.length === 0}
+            >
+              Limpiar historial
+            </button>
           </div>
+
+          {/* Ticket 06: historial de auditoría renderizado con .map() y key única */}
+          <h3>Historial de eventos (últimos {MAX_EVENTOS})</h3>
+          {historial.length === 0 ? (
+            <p className="estado-vacio">Ninguno todavía. Pulsa un botón para registrar eventos.</p>
+          ) : (
+            <ol className="list historial" aria-live="polite">
+              {historial.map((evento) => (
+                <li key={evento.id} className="list-item">
+                  <span>{evento.descripcion}</span>
+                  <code className="code-inline">{evento.hora}</code>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
         <div className="box box-warn">
@@ -70,6 +122,21 @@ export default function EventosYSeguridadXSS() {
             value={entradaUsuario}
             onChange={(e) => setEntradaUsuario(e.target.value)}
           />
+
+          {/* Ticket 06: banco de pruebas XSS */}
+          <div className="btn-row">
+            {PAYLOADS_XSS.map((payload, i) => (
+              <button
+                key={payload.id}
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => cargarPayload(payload)}
+                title={payload.valor}
+              >
+                Cargar payload XSS de prueba {i + 1}: {payload.nombre}
+              </button>
+            ))}
+          </div>
           <div
             style={{
               marginTop: '0.75rem',
