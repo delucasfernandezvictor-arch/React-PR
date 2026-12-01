@@ -82,7 +82,7 @@ export default function RenderizadoCondicional() {
           </p>
 
           <p>
-            <strong>Antes</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
+            <strong>Corregido</strong> (<code className="code-inline">!!notificaciones &amp;&amp; ...</code>):{' '}
             {/* Ticket 04 — BUG CORREGIDO: antes pintaba un "0" suelto. Ahora la condición es
                 SIEMPRE booleana gracias a la doble negación (!!), así React no tiene nada que pintar. */}
             <span style={{ color: 'var(--fail-text)', fontWeight: 'bold' }}>
