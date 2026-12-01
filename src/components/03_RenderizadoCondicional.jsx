@@ -10,6 +10,8 @@ import { useState } from 'react';
 //    `{notificaciones && <p>...</p>}` -> Si `notificaciones` vale 0, React
 //    NO lo ignora: pinta literalmente el número "0" en pantalla.
 //    SOLUCIÓN: Convertir siempre a booleano -> `{notificaciones > 0 && ...}`.
+// TICKET 04: el bloque "incorrecto" se ha corregido con `!!notificaciones`
+// para que nunca pinte un 0 suelto en pantalla.
 // ============================================================================
 
 export default function RenderizadoCondicional() {
@@ -47,8 +49,14 @@ export default function RenderizadoCondicional() {
         <button type="button" className="btn" onClick={() => setNotificaciones((n) => n + 1)}>
           +1 Notificación ({notificaciones})
         </button>
-        <button type="button" className="btn btn-danger" onClick={() => setNotificaciones(0)}>
-          Poner a 0
+        {/* Ticket 04: deshabilitado cuando no hay nada que marcar */}
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => setNotificaciones(0)}
+          disabled={notificaciones === 0}
+        >
+          Marcar todas como leídas
         </button>
       </div>
 
@@ -74,10 +82,11 @@ export default function RenderizadoCondicional() {
           </p>
 
           <p>
-            <strong>Incorrecto</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
-            {/* BUG INTENCIONADO CON FINES DIDÁCTICOS: cuando vale 0, pinta "0" */}
+            <strong>Antes</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
+            {/* Ticket 04 — BUG CORREGIDO: antes pintaba un "0" suelto. Ahora la condición es
+                SIEMPRE booleana gracias a la doble negación (!!), así React no tiene nada que pintar. */}
             <span style={{ color: 'var(--fail-text)', fontWeight: 'bold' }}>
-              {notificaciones && <span>Tienes {notificaciones} avisos</span>}
+              {!!notificaciones && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
 
@@ -87,6 +96,13 @@ export default function RenderizadoCondicional() {
               {notificaciones > 0 && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
+
+          {/* Ticket 04: estado vacío informativo */}
+          {notificaciones === 0 && (
+            <p className="estado-vacio" role="status">
+              Estás al día. No tienes notificaciones pendientes
+            </p>
+          )}
         </div>
       </div>
 
