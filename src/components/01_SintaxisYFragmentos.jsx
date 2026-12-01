@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // ============================================================================
 // [CLAVE EXPOSICIÓN 1] REGLAS SINTÁCTICAS FUNDAMENTALES DE JSX
 // ----------------------------------------------------------------------------
@@ -18,7 +20,18 @@ function EtiquetaInfo({ texto }) {
   return <span className="pill">{texto}</span>;
 }
 
+// Ticket 02: longitud mínima del nombre para considerarlo válido.
+const MIN_CARACTERES = 3;
+
 export default function SintaxisYFragmentos() {
+  // Ticket 02: el input pasa a ser CONTROLADO; su valor vive en el estado de React.
+  const [nombreAlumno, setNombreAlumno] = useState('');
+
+  const nombreLimpio = nombreAlumno.trim();
+  const hayTexto = nombreLimpio.length > 0;
+  const esValido = nombreLimpio.length >= MIN_CARACTERES;
+  const mostrarError = hayTexto && !esValido;
+
   // Este bloque demuestra el uso de Fragment (<>...</>):
   // Si inspeccionas el DOM en el navegador (F12), verás que el Fragment
   // NO crea ningún <div> extra envolviendo las tarjetas.
@@ -42,10 +55,29 @@ export default function SintaxisYFragmentos() {
             <input
               id="campo-alumno"
               type="text"
-              className="input"
+              className={`input ${mostrarError ? 'input-error' : ''}`}
               placeholder="Ej.: Elena Martínez"
-              readOnly={false}
+              value={nombreAlumno}
+              onChange={(e) => setNombreAlumno(e.target.value)}
+              aria-invalid={mostrarError}
+              aria-describedby="campo-alumno-feedback"
+              autoComplete="name"
             />
+
+            {/* Ticket 02: validación inmediata en cada pulsación de tecla */}
+            <div id="campo-alumno-feedback" aria-live="polite">
+              {mostrarError && (
+                <p role="alert" className="mensaje-error">
+                  El nombre debe tener al menos {MIN_CARACTERES} caracteres
+                  (llevas {nombreLimpio.length}).
+                </p>
+              )}
+              {esValido && (
+                <p className="mensaje-ok">
+                  Bienvenido/a al portal, <strong>{nombreLimpio}</strong>
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="box box-warn">

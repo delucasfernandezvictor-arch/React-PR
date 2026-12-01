@@ -335,3 +335,21 @@ body {
 .footer strong {
   color: var(--text);
 }
+
+/* Ticket 02: mensajes de validación de formularios */
+.input-error {
+  border-color: var(--error);
+}
+
+.mensaje-error {
+  color: var(--error);
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-top: 0.45rem;
+}
+
+.mensaje-ok {
+  color: var(--ok-text);
+  font-size: 0.92rem;
+  margin-top: 0.45rem;
+}
