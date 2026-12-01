@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ResumenKPIs from './ResumenKPIs.jsx';
 
 // ============================================================================
@@ -66,6 +66,30 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   );
 }
 
+// Ticket 10: clave única de la aplicación en localStorage.
+const CLAVE_STORAGE = 'm10-expedientes';
+
+// Comprueba que lo leído tiene la forma esperada; si alguien edita a mano el
+// localStorage con datos corruptos, volvemos a los datos iniciales.
+const esExpedienteValido = (e) =>
+  e &&
+  (typeof e.id === 'string' || typeof e.id === 'number') &&
+  typeof e.nombre === 'string' &&
+  typeof e.nota === 'number' &&
+  Array.isArray(e.modulos);
+
+// Ticket 10: inicializador perezoso de useState. Solo se ejecuta en el primer render.
+function cargarExpedientes() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_STORAGE);
+    if (!guardado) return EXPEDIENTES_INICIALES;
+    const datos = JSON.parse(guardado);
+    return Array.isArray(datos) && datos.every(esExpedienteValido) ? datos : EXPEDIENTES_INICIALES;
+  } catch {
+    return EXPEDIENTES_INICIALES;
+  }
+}
+
 const FORMULARIO_VACIO = { nombre: '', nota: '', modulos: '' };
 
 // Ticket 08: valida el formulario y devuelve un objeto { campo: mensaje } con los errores.
@@ -85,7 +109,8 @@ const generarId = () =>
 
 export default function DemoIntegradora() {
   // Ticket 08: el array constante pasa a ser estado gestionado con useState.
-  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
+  // Ticket 10: se pasa la FUNCIÓN (sin paréntesis) para que React solo lea localStorage una vez.
+  const [expedientes, setExpedientes] = useState(cargarExpedientes);
   const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
   const [errores, setErrores] = useState({});
   const [soloAprobados, setSoloAprobados] = useState(false);
@@ -96,6 +121,32 @@ export default function DemoIntegradora() {
   // Ticket 07: filtros combinables (solo aprobados + texto) y ordenación.
   // Copiamos con [...] antes de .sort() porque sort() muta el array original.
   const termino = busqueda.trim().toLocaleLowerCase('es');
+  // Ticket 10: guardado automático cada vez que cambia la lista.
+  // Si la lista es exactamente la inicial (misma referencia) no escribimos nada:
+  // así "Restablecer" deja la clave realmente borrada.
+  useEffect(() => {
+    try {
+      if (expedientes === EXPEDIENTES_INICIALES) {
+        localStorage.removeItem(CLAVE_STORAGE);
+      } else {
+        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(expedientes));
+      }
+    } catch {
+      // Almacenamiento no disponible o lleno: la app sigue funcionando en memoria.
+    }
+  }, [expedientes]);
+
+  // Ticket 10: borra la clave y recupera los 3 expedientes originales.
+  const restablecerDatos = () => {
+    try {
+      localStorage.removeItem(CLAVE_STORAGE);
+    } catch {
+      // Ignorado: no hay nada que borrar.
+    }
+    setExpedientes(EXPEDIENTES_INICIALES);
+    setSeleccionado(null);
+  };
+
   // Un único manejador para todos los campos gracias al atributo `name`.
   const actualizarCampo = (e) => {
     const { name, value } = e.target;
@@ -151,6 +202,10 @@ export default function DemoIntegradora() {
             onClick={() => setSoloAprobados((prev) => !prev)}
           >
             {soloAprobados ? 'Mostrar todos los alumnos' : 'Filtrar solo aprobados (>= 5)'}
+          </button>
+
+          <button type="button" className="btn btn-danger" onClick={restablecerDatos}>
+            Restablecer datos iniciales
           </button>
 
           {seleccionado && (
