@@ -11,7 +11,8 @@ import { useState } from 'react';
 // - Comunicación mediante props y composición de componentes
 // ============================================================================
 
-const EXPEDIENTES = [
+// Ticket 08: estos son los datos INICIALES; la lista viva está en el estado `expedientes`.
+const EXPEDIENTES_INICIALES = [
   { id: 101, nombre: 'Lucía Serrano', nota: 8.7, modulos: ['DI', 'PSP', 'AD'] },
   { id: 102, nombre: 'Marcos Vega', nota: 4.3, modulos: ['DI', 'SGE'] },
   { id: 103, nombre: 'Sofía Navarro', nota: 9.5, modulos: ['DI', 'PSP', 'AD', 'PMDM'] }
@@ -64,7 +65,28 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   );
 }
 
+const FORMULARIO_VACIO = { nombre: '', nota: '', modulos: '' };
+
+// Ticket 08: valida el formulario y devuelve un objeto { campo: mensaje } con los errores.
+function validarFormulario({ nombre, nota }) {
+  const errores = {};
+  if (!nombre.trim()) errores.nombre = 'El nombre completo es obligatorio.';
+  const valorNota = Number(nota);
+  if (nota === '' || Number.isNaN(valorNota) || valorNota < 0 || valorNota > 10) {
+    errores.nota = 'La nota debe ser un número entre 0 y 10.';
+  }
+  return errores;
+}
+
+// Ticket 08: id único sin depender del índice del array.
+const generarId = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `exp-${Date.now()}`;
+
 export default function DemoIntegradora() {
+  // Ticket 08: el array constante pasa a ser estado gestionado con useState.
+  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
+  const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
+  const [errores, setErrores] = useState({});
   const [soloAprobados, setSoloAprobados] = useState(false);
   const [seleccionado, setSeleccionado] = useState(null);
   const [busqueda, setBusqueda] = useState('');
@@ -73,7 +95,42 @@ export default function DemoIntegradora() {
   // Ticket 07: filtros combinables (solo aprobados + texto) y ordenación.
   // Copiamos con [...] antes de .sort() porque sort() muta el array original.
   const termino = busqueda.trim().toLocaleLowerCase('es');
-  const listaFiltrada = [...EXPEDIENTES]
+  // Un único manejador para todos los campos gracias al atributo `name`.
+  const actualizarCampo = (e) => {
+    const { name, value } = e.target;
+    setFormulario((prev) => ({ ...prev, [name]: value }));
+    setErrores((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const darDeAlta = (e) => {
+    e.preventDefault();
+    const nuevosErrores = validarFormulario(formulario);
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErrores(nuevosErrores);
+      return;
+    }
+
+    const nuevo = {
+      id: generarId(),
+      nombre: formulario.nombre.trim(),
+      nota: Math.round(Number(formulario.nota) * 100) / 100,
+      // "DI, psp ,AD" -> ['DI', 'PSP', 'AD'] sin vacíos ni duplicados
+      modulos: [
+        ...new Set(
+          formulario.modulos
+            .split(',')
+            .map((m) => m.trim().toUpperCase())
+            .filter(Boolean)
+        )
+      ]
+    };
+
+    setExpedientes((prev) => [...prev, nuevo]);
+    setFormulario(FORMULARIO_VACIO);
+    setErrores({});
+  };
+
+  const listaFiltrada = [...expedientes]
     .filter((a) => !soloAprobados || a.nota >= 5)
     .filter((a) => a.nombre.toLocaleLowerCase('es').includes(termino))
     .sort(ORDENACIONES[orden].comparar);
@@ -101,6 +158,67 @@ export default function DemoIntegradora() {
             </span>
           )}
         </div>
+
+        {/* Ticket 08: formulario controlado de alta */}
+        <form className="box form-alta" onSubmit={darDeAlta} noValidate>
+          <h3 style={{ marginTop: 0 }}>Alta de nuevo expediente</h3>
+          <div className="form-fila">
+            <div>
+              <label htmlFor="alta-nombre">Nombre completo *</label>
+              <input
+                id="alta-nombre"
+                name="nombre"
+                type="text"
+                className={`input ${errores.nombre ? 'input-error' : ''}`}
+                placeholder="Ej.: Elena Martínez"
+                value={formulario.nombre}
+                onChange={actualizarCampo}
+                required
+                aria-invalid={Boolean(errores.nombre)}
+                aria-describedby="alta-nombre-error"
+              />
+              <div id="alta-nombre-error">
+                {errores.nombre && <p role="alert" className="mensaje-error">{errores.nombre}</p>}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="alta-nota">Nota (0–10) *</label>
+              <input
+                id="alta-nota"
+                name="nota"
+                type="number"
+                min={0}
+                max={10}
+                step="0.1"
+                className={`input ${errores.nota ? 'input-error' : ''}`}
+                placeholder="Ej.: 7.5"
+                value={formulario.nota}
+                onChange={actualizarCampo}
+                required
+                aria-invalid={Boolean(errores.nota)}
+                aria-describedby="alta-nota-error"
+              />
+              <div id="alta-nota-error">
+                {errores.nota && <p role="alert" className="mensaje-error">{errores.nota}</p>}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="alta-modulos">Módulos (separados por comas)</label>
+              <input
+                id="alta-modulos"
+                name="modulos"
+                type="text"
+                className="input"
+                placeholder="Ej.: DI, PSP, AD"
+                value={formulario.modulos}
+                onChange={actualizarCampo}
+              />
+            </div>
+          </div>
+          <div className="btn-row">
+            <button type="submit" className="btn">Dar de alta</button>
+          </div>
+        </form>
 
         {/* Ticket 07: buscador + ordenación */}
         <div className="form-fila" style={{ marginBottom: '1rem' }}>

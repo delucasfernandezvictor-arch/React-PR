@@ -378,3 +378,8 @@ body {
   color: var(--muted);
   font-weight: 600;
 }
+
+/* Ticket 08: formulario de alta */
+.form-alta {
+  margin-bottom: 1rem;
+}
