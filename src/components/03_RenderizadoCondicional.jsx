@@ -69,21 +69,21 @@ export default function RenderizadoCondicional() {
         {/* 3. OPERADOR && — COMPARATIVA CON Y SIN LA TRAMPA DEL 0 */}
         <div className="box box-danger">
           <h3>Demostración en vivo: la Trampa del 0</h3>
-          <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '0.5rem' }}>
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-soft)', marginBottom: '0.5rem' }}>
             Pon el contador a <strong>0</strong> y observa la diferencia entre ambos bloques:
           </p>
 
           <p>
             <strong>Incorrecto</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
             {/* BUG INTENCIONADO CON FINES DIDÁCTICOS: cuando vale 0, pinta "0" */}
-            <span style={{ color: '#f87171', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--fail-text)', fontWeight: 'bold' }}>
               {notificaciones && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
 
           <p style={{ marginTop: '0.4rem' }}>
             <strong>Correcto</strong> (<code className="code-inline">notificaciones &gt; 0 &amp;&amp; ...</code>):{' '}
-            <span style={{ color: '#34d399', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--ok-text)', fontWeight: 'bold' }}>
               {notificaciones > 0 && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>

@@ -50,13 +50,13 @@ export default function SintaxisYFragmentos() {
 
           <div className="box box-warn">
             <h3>Componentes en Mayúscula vs. HTML</h3>
-            <p style={{ marginBottom: '0.75rem', color: '#cbd5e1', fontSize: '0.9rem' }}>
+            <p style={{ marginBottom: '0.75rem', color: 'var(--text-soft)', fontSize: '0.9rem' }}>
               Abajo renderizamos un componente propio <code className="code-inline">&lt;EtiquetaInfo /&gt;</code>:
             </p>
             <EtiquetaInfo texto="Componente con inicial Mayúscula" />
             <br />
             <br />
-            <small style={{ color: '#94a3b8' }}>
+            <small style={{ color: 'var(--muted)' }}>
               Nota: los saltos de línea anteriores usan <code className="code-inline">&lt;br /&gt;</code> cerrado.
             </small>
           </div>
